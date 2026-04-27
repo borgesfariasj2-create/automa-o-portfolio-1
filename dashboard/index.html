@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard · Automações de Marketing</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap');
+
+    :root {
+      --bg: #f7f7f5;
+      --surface: #ffffff;
+      --border: rgba(0,0,0,0.08);
+      --text: #1a1a1a;
+      --muted: #888;
+      --accent: #185FA5;
+      --accent-bg: #E6F1FB;
+      --green: #0F6E56;
+      --green-bg: #E1F5EE;
+      --red: #A32D2D;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 0.5px solid var(--border);
+      padding: 1.25rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    header h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .badge {
+      font-size: 11px;
+      background: var(--green-bg);
+      color: var(--green);
+      border-radius: 4px;
+      padding: 4px 10px;
+      font-weight: 500;
+    }
+
+    main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 1.5rem;
+    }
+
+    .metric {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+
+    .metric-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .metric-value { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 700; }
+    .metric-delta { font-size: 12px; color: var(--green); margin-top: 4px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 12px;
+      margin-bottom: 1.5rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 1.25rem;
+    }
+
+    .chart-wrap { position: relative; height: 260px; }
+
+    .auto-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .auto-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: var(--bg);
+      border-radius: 8px;
+    }
+
+    .auto-name { font-size: 13px; font-weight: 500; }
+    .auto-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #1D9E75; }
+
+    .run-btn {
+      font-size: 12px;
+      padding: 5px 12px;
+      border: 0.5px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .run-btn:hover { background: var(--accent-bg); color: var(--accent); }
+
+    .log-box {
+      background: #1a1a2e;
+      border-radius: 8px;
+      padding: 14px;
+      font-family: monospace;
+      font-size: 12px;
+      color: #a8d8a8;
+      min-height: 90px;
+      line-height: 1.8;
+      margin-top: 12px;
+    }
+
+    .log-time { color: #555; margin-right: 8px; }
+    .log-info { color: #78b4f5; }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 700px) {
+      .metrics { grid-template-columns: 1fr 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Automações de Marketing</h1>
+  <span class="badge">4 automações ativas</span>
+</header>
+
+<main>
+
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-label">Leads gerados</div>
+      <div class="metric-value" id="m-leads">1.247</div>
+      <div class="metric-delta">↑ 18% esta semana</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Taxa de conversão</div>
+      <div class="metric-value" id="m-conv">3,4%</div>
+      <div class="metric-delta">↑ 0,8pp vs mês ant.</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Custo por lead</div>
+      <div class="metric-value" id="m-cpl">R$12</div>
+      <div class="metric-delta" style="color:var(--red)">↓ R$3 vs meta</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">ROI campanhas</div>
+      <div class="metric-value" id="m-roi">4,1x</div>
+      <div class="metric-delta">↑ meta atingida</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Leads por canal — últimos 7 dias</div>
+      <div class="chart-wrap">
+        <canvas id="chart" role="img" aria-label="Leads por canal de marketing">Dados de leads por canal.</canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Automações</div>
+      <div class="auto-list">
+        <div class="auto-item">
+          <div>
+            <div class="auto-name">Relatório Semanal</div>
+            <div class="auto-sub">Toda segunda às 8h</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="dot"></div>
+            <button class="run-btn" onclick="runLog(0)">Executar</button>
+          </div>
+        </div>
+        <div class="auto-item">
+          <div>
+            <div class="auto-name">Alerta de Anomalia</div>
+            <div class="auto-sub">A cada hora</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="dot"></div>
+            <button class="run-btn" onclick="runLog(1)">Executar</button>
+          </div>
+        </div>
+        <div class="auto-item">
+          <div>
+            <div class="auto-name">Score de Lead IA</div>
+            <div class="auto-sub">Tempo real</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="dot"></div>
+            <button class="run-btn" onclick="runLog(2)">Executar</button>
+          </div>
+        </div>
+        <div class="auto-item">
+          <div>
+            <div class="auto-name">Budget Optimizer</div>
+            <div class="auto-sub">Diariamente às 6h</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="dot"></div>
+            <button class="run-btn" onclick="runLog(3)">Executar</button>
+          </div>
+        </div>
+      </div>
+      <div class="log-box" id="logBox">
+        <span class="log-time">--:--:--</span><span>Aguardando execução...</span>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>Portfolio de Automações · Vercel + Railway + Supabase</footer>
+
+<script>
+// ── Gráfico ──────────────────────────────────────────────
+new Chart(document.getElementById('chart'), {
+  type: 'bar',
+  data: {
+    labels: ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'],
+    datasets: [
+      { label: 'Instagram', data: [120,95,140,88,175,210,185], backgroundColor: '#185FA5' },
+      { label: 'Google Ads', data: [85,110,95,130,145,160,140], backgroundColor: '#378ADD' },
+      { label: 'Email', data: [60,55,80,70,65,40,35],          backgroundColor: '#85B7EB' },
+      { label: 'LinkedIn', data: [30,45,35,50,55,20,15],       backgroundColor: '#B5D4F4' }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { stacked: true, grid: { display: false } },
+      y: { stacked: true, border: { display: false } }
+    }
+  }
+});
+
+// ── Logs de simulação ─────────────────────────────────────
+const logs = [
+  ['Conectando ao Google Analytics...','Conectando ao Meta Ads...','1.247 leads coletados','Gerando relatório PDF...','Relatório enviado ✓'],
+  ['Calculando média 7 dias: 3,4%','Taxa atual: 3,4% — OK','Nenhum alerta disparado ✓'],
+  ['47 leads novos detectados...','IA calculando scores...','Score médio: 68/100','12 leads quentes → CRM ✓'],
+  ['CPA Instagram: R$9 ✓','CPA LinkedIn: R$28 ⚠','Realocando R$500...','Budget otimizado ✓']
+];
+
+function runLog(idx) {
+  const box = document.getElementById('logBox');
+  box.innerHTML = '';
+  const lines = logs[idx];
+  lines.forEach((msg, i) => {
+    setTimeout(() => {
+      const now = new Date();
+      const t = now.toTimeString().slice(0,8);
+      box.innerHTML += `<div><span class="log-time">${t}</span><span>${msg}</span></div>`;
+      box.scrollTop = box.scrollHeight;
+    }, i * 600);
+  });
+}
+
+// ── Atualiza métricas com pequenas variações ─────────────
+setInterval(() => {
+  document.getElementById('m-leads').textContent =
+    (1200 + Math.floor(Math.random()*100)).toLocaleString('pt-BR');
+}, 5000);
+</script>
+</body>
+</html>
